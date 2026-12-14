@@ -1,0 +1,139 @@
+{
+  "project": {
+    "name": "stochastic_bihippo_regime_switch",
+    "experiment_family": "regime_switch",
+    "description": "Regime-switch synthetic benchmark: each long window has 4 back-to-back regions (cubic polynomial, exponential decay, random-walk drift, fast sinusoid)."
+  },
+  "paths": {
+    "runs_root": "runs"
+  },
+  "dataset": {
+    "name": "synthetic",
+    "signal_type": "regime_switching",
+    "n_series": 64,
+    "window_length": 2048,
+    "noise_std": 0.3,
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "normalize": true,
+    "seed": 0,
+    "regime_switching": {
+      "overlap_frames": 4,
+      "poly_coef_range": 2.0,
+      "exp_amplitude_range": [
+        0.5,
+        1.5
+      ],
+      "exp_decay_range": [
+        0.05,
+        0.15
+      ],
+      "drift_sigma": 1.5,
+      "sine_freq_choices": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "sine_amplitude_range": [
+        0.8,
+        1.2
+      ],
+      "region_scale": 1.0
+    }
+  },
+  "corruption": {
+    "mode": "missing_block",
+    "mask_value": 0.0,
+    "mask_types": [
+      "block",
+      "forecasting"
+    ],
+    "missing_ratio": 0.3,
+    "min_block_ratio": 0.3,
+    "max_block_ratio": 0.5,
+    "noise_std": 0.1,
+    "seed_train": 1001,
+    "seed_val": 2001,
+    "seed_test": 3001
+  },
+  "methods": [
+    "bidir_hippo_fourier_concat_maskaware_linear_maskcond"
+  ],
+  "hippo": {
+    "variant": "legt",
+    "N": 64,
+    "theta": 1.0,
+    "dt": 0.00048828125,
+    "two_scale_thetas": [
+      1.0,
+      0.25
+    ]
+  },
+  "fusion": {
+    "hidden_dim": 64
+  },
+  "decoder": {
+    "type": "mlp",
+    "hidden_dim": 64,
+    "num_layers": 2,
+    "activation": "gelu"
+  },
+  "probabilistic": {
+    "enabled": 1,
+    "output_distribution": "deterministic",
+    "sigma_min": 0.0001,
+    "mc_samples_train": 1,
+    "mc_samples_eval": 20,
+    "resample_cadence": "minibatch",
+    "uncertainty_level": "basis_functions",
+    "uncertainty_target": "none",
+    "prior": {
+      "sigma_A": 0.01,
+      "sigma_B": 0.01,
+      "sigma_theta": 0.01,
+      "sigma_frequency": 0.01,
+      "sigma_basis": 0.05
+    },
+    "posterior": {
+      "init_std": 0.001,
+      "min_std": 1e-05,
+      "amortized": true
+    },
+    "multi_basis": {
+      "basis_specific_scales": true,
+      "basis_mixture": true,
+      "basis_mixture_hidden": 64,
+      "basis_mixture_prior_sigma": 5.0
+    },
+    "regularization": {
+      "beta_kl": 0.0001,
+      "lambda_orth": 0.0,
+      "lambda_stability": 0.0,
+      "lambda_entropy": 0.0,
+      "lambda_diversity": 0.001,
+      "rho_max": 0.95
+    },
+    "training": {
+      "mse_warmup_frac": 0.2,
+      "beta_kl_anneal_epochs": 15
+    }
+  },
+  "training": {
+    "epochs": 120,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "alpha_full_loss": 1.0,
+    "beta_mask_loss": 2.0,
+    "early_stopping_patience": 40,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "device": "auto"
+  }
+}
